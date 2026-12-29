@@ -1,0 +1,49 @@
+[project]
+name = "personal-computer-assistant"
+version = "0.1.0"
+description = "Personal computer-use assistant (desktop + Android) - Phase 1 core"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "keyring>=25.0.0",
+    "litellm>=1.60.0",
+    "pydantic>=2.7.0",
+    "sqlcipher3-wheels>=0.5.7",
+]
+
+[project.optional-dependencies]
+desktop = [
+    "mss>=10.0.0",
+    "pyautogui>=0.9.54",
+    "uiautomation>=2.0.29",
+]
+ui = [
+    "PySide6-Essentials>=6.7.0",
+    "httpx>=0.27.0",
+    "pynput>=1.7.7",
+]
+server = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+]
+voice = [
+    "sounddevice>=0.5.0",
+    "vosk>=0.3.45",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/assistant_core", "src/assistant_desktop", "src/assistant_server"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-v"

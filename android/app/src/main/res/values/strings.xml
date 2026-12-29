@@ -1,0 +1,3 @@
+<resources>
+    <string name="accessibility_service_description">Executes approved actions in allowlisted apps after passing the on-device safety policy gate. Never reads SMS/OTPs and never performs financial actions.</string>
+</resources>

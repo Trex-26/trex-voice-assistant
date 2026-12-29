@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Android XML cannot express CIDR 100.64.0.0/10, so PcClient enforces loopback/Tailscale-only IPs in Kotlin. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

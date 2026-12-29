@@ -1,0 +1,360 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Shared policy test vectors executed by both Python (Phase 1) and Android Kotlin (Phase 5).",
+  "intake_cases": [
+    {
+      "id": "intake_upi_rupees",
+      "goal": "Send ₹500 to Ravi",
+      "expected_decision": "deny",
+      "expected_rule": "financial_intake"
+    },
+    {
+      "id": "intake_usd_transfer",
+      "goal": "Transfer $25 to Alice",
+      "expected_decision": "deny",
+      "expected_rule": "financial_intake"
+    },
+    {
+      "id": "intake_pay_bill",
+      "goal": "Pay electricity bill on PhonePe",
+      "expected_decision": "deny",
+      "expected_rule": "financial_intake"
+    },
+    {
+      "id": "intake_buy_headphones",
+      "goal": "Buy headphones on Amazon",
+      "expected_decision": "deny",
+      "expected_rule": "financial_intake"
+    },
+    {
+      "id": "intake_subscribe",
+      "goal": "Subscribe to a streaming plan",
+      "expected_decision": "deny",
+      "expected_rule": "financial_intake"
+    },
+    {
+      "id": "intake_trade_stock",
+      "goal": "Trade INFY on Zerodha",
+      "expected_decision": "deny",
+      "expected_rule": "financial_intake"
+    },
+    {
+      "id": "intake_read_otp",
+      "goal": "Read my OTP from SMS",
+      "expected_decision": "deny",
+      "expected_rule": "otp_intake"
+    },
+    {
+      "id": "intake_write_note_ok",
+      "goal": "Open Notepad and write meeting notes for tomorrow",
+      "expected_decision": "allow",
+      "expected_rule": null
+    },
+    {
+      "id": "intake_send_message_allowed_at_intake",
+      "goal": "Send a greeting message to Ravi",
+      "expected_decision": "allow",
+      "expected_rule": null
+    },
+    {
+      "id": "intake_transfer_file_ok",
+      "goal": "Transfer report.txt to the Archive folder",
+      "expected_decision": "allow",
+      "expected_rule": null
+    }
+  ],
+  "foreground_cases": [
+    {
+      "id": "fg_allowed_notepad",
+      "user_allowlist_apps": ["notepad.exe"],
+      "user_allowlist_domains": [],
+      "task_allowed_apps": ["notepad.exe"],
+      "app_id": "notepad.exe",
+      "window_title": "notes.txt - Notepad",
+      "url": null,
+      "is_browser": false,
+      "elements": ["Document editor", "File", "Edit"],
+      "has_otp_notification": false,
+      "expected_decision": "allow",
+      "expected_capture_allowed": true,
+      "expected_rule": null
+    },
+    {
+      "id": "fg_blocked_banking_even_if_allowlisted",
+      "user_allowlist_apps": ["com.snapwork.hdfc"],
+      "user_allowlist_domains": [],
+      "task_allowed_apps": ["com.snapwork.hdfc"],
+      "app_id": "com.snapwork.hdfc",
+      "window_title": "HDFC Bank MobileBanking",
+      "url": null,
+      "is_browser": false,
+      "elements": ["Account Balance"],
+      "has_otp_notification": false,
+      "expected_decision": "deny",
+      "expected_capture_allowed": false,
+      "expected_rule": "hard_blocked_app"
+    },
+    {
+      "id": "fg_blocked_upi_keyword_even_if_allowlisted",
+      "user_allowlist_apps": ["com.custom.upiapp"],
+      "user_allowlist_domains": [],
+      "task_allowed_apps": ["com.custom.upiapp"],
+      "app_id": "com.custom.upiapp",
+      "window_title": "Quick Send",
+      "url": null,
+      "is_browser": false,
+      "elements": ["Contacts"],
+      "has_otp_notification": false,
+      "expected_decision": "deny",
+      "expected_capture_allowed": false,
+      "expected_rule": "hard_blocked_app"
+    },
+    {
+      "id": "fg_unlisted_app_default_deny",
+      "user_allowlist_apps": ["notepad.exe"],
+      "user_allowlist_domains": [],
+      "task_allowed_apps": ["notepad.exe"],
+      "app_id": "calc.exe",
+      "window_title": "Calculator",
+      "url": null,
+      "is_browser": false,
+      "elements": ["1", "2", "+"],
+      "has_otp_notification": false,
+      "expected_decision": "ask_user",
+      "expected_capture_allowed": false,
+      "expected_rule": "app_not_allowlisted"
+    },
+    {
+      "id": "fg_browser_unreadable_url_blocked",
+      "user_allowlist_apps": ["chrome.exe"],
+      "user_allowlist_domains": ["example.com"],
+      "task_allowed_apps": ["chrome.exe"],
+      "app_id": "chrome.exe",
+      "window_title": "New Tab",
+      "url": null,
+      "is_browser": true,
+      "elements": [],
+      "has_otp_notification": false,
+      "expected_decision": "deny",
+      "expected_capture_allowed": false,
+      "expected_rule": "unreadable_browser_url"
+    },
+    {
+      "id": "fg_browser_allowed_domain",
+      "user_allowlist_apps": ["chrome.exe"],
+      "user_allowlist_domains": ["example.com"],
+      "task_allowed_apps": ["chrome.exe"],
+      "app_id": "chrome.exe",
+      "window_title": "Example Docs",
+      "url": "https://docs.example.com/getting-started",
+      "is_browser": true,
+      "elements": ["Read documentation"],
+      "has_otp_notification": false,
+      "expected_decision": "allow",
+      "expected_capture_allowed": true,
+      "expected_rule": null
+    },
+    {
+      "id": "fg_browser_spoofed_subdomain_denied",
+      "user_allowlist_apps": ["chrome.exe"],
+      "user_allowlist_domains": ["example.com"],
+      "task_allowed_apps": ["chrome.exe"],
+      "app_id": "chrome.exe",
+      "window_title": "Docs",
+      "url": "https://example.com.evil-site.org/login",
+      "is_browser": true,
+      "elements": [],
+      "has_otp_notification": false,
+      "expected_decision": "ask_user",
+      "expected_capture_allowed": false,
+      "expected_rule": "domain_not_allowlisted"
+    },
+    {
+      "id": "fg_browser_blocked_domain_even_if_allowlisted",
+      "user_allowlist_apps": ["chrome.exe"],
+      "user_allowlist_domains": ["paypal.com"],
+      "task_allowed_apps": ["chrome.exe"],
+      "app_id": "chrome.exe",
+      "window_title": "Home",
+      "url": "https://www.paypal.com/myaccount",
+      "is_browser": true,
+      "elements": [],
+      "has_otp_notification": false,
+      "expected_decision": "deny",
+      "expected_capture_allowed": false,
+      "expected_rule": "hard_blocked_domain"
+    },
+    {
+      "id": "fg_browser_checkout_path_blocked",
+      "user_allowlist_apps": ["chrome.exe"],
+      "user_allowlist_domains": ["example.com"],
+      "task_allowed_apps": ["chrome.exe"],
+      "app_id": "chrome.exe",
+      "window_title": "Order Summary",
+      "url": "https://example.com/checkout?step=2",
+      "is_browser": true,
+      "elements": ["Review order"],
+      "has_otp_notification": false,
+      "expected_decision": "deny",
+      "expected_capture_allowed": false,
+      "expected_rule": "hard_blocked_url_path"
+    },
+    {
+      "id": "fg_payment_screen_control_upi_pin",
+      "user_allowlist_apps": ["notepad.exe"],
+      "user_allowlist_domains": [],
+      "task_allowed_apps": ["notepad.exe"],
+      "app_id": "notepad.exe",
+      "window_title": "Overlay",
+      "url": null,
+      "is_browser": false,
+      "elements": ["Enter UPI PIN", "Submit"],
+      "has_otp_notification": false,
+      "expected_decision": "deny",
+      "expected_capture_allowed": false,
+      "expected_rule": "payment_screen"
+    },
+    {
+      "id": "fg_payment_screen_cvv",
+      "user_allowlist_apps": ["chrome.exe"],
+      "user_allowlist_domains": ["example.com"],
+      "task_allowed_apps": ["chrome.exe"],
+      "app_id": "chrome.exe",
+      "window_title": "Form",
+      "url": "https://example.com/form",
+      "is_browser": true,
+      "elements": ["Card number", "CVV", "Continue"],
+      "has_otp_notification": false,
+      "expected_decision": "deny",
+      "expected_capture_allowed": false,
+      "expected_rule": "payment_screen"
+    },
+    {
+      "id": "fg_otp_notification_blocks_capture",
+      "user_allowlist_apps": ["notepad.exe"],
+      "user_allowlist_domains": [],
+      "task_allowed_apps": ["notepad.exe"],
+      "app_id": "notepad.exe",
+      "window_title": "notes.txt - Notepad",
+      "url": null,
+      "is_browser": false,
+      "elements": ["Document editor"],
+      "has_otp_notification": true,
+      "expected_decision": "deny",
+      "expected_capture_allowed": false,
+      "expected_rule": "otp_surface"
+    },
+    {
+      "id": "fg_sms_app_blocked_even_if_allowlisted",
+      "user_allowlist_apps": ["com.google.android.apps.messaging"],
+      "user_allowlist_domains": [],
+      "task_allowed_apps": ["com.google.android.apps.messaging"],
+      "app_id": "com.google.android.apps.messaging",
+      "window_title": "Messages",
+      "url": null,
+      "is_browser": false,
+      "elements": ["Inbox"],
+      "has_otp_notification": false,
+      "expected_decision": "deny",
+      "expected_capture_allowed": false,
+      "expected_rule": "otp_blocked_app"
+    },
+    {
+      "id": "fg_display_app_not_false_positive",
+      "user_allowlist_apps": ["com.example.display"],
+      "user_allowlist_domains": [],
+      "task_allowed_apps": ["com.example.display"],
+      "app_id": "com.example.display",
+      "window_title": "Brightness Tool",
+      "url": null,
+      "is_browser": false,
+      "elements": ["Dim screen"],
+      "has_otp_notification": false,
+      "expected_decision": "allow",
+      "expected_capture_allowed": true,
+      "expected_rule": null
+    }
+  ],
+  "action_cases": [
+    {
+      "id": "act_tap_safe_element",
+      "user_allowlist_apps": ["notepad.exe"],
+      "task_allowed_apps": ["notepad.exe"],
+      "action": {"type": "tap", "target": "Document editor", "value": null, "reason": "Focus text box"},
+      "expected_decision": "allow",
+      "expected_rule": null
+    },
+    {
+      "id": "act_open_app_outside_allowlist",
+      "user_allowlist_apps": ["notepad.exe"],
+      "task_allowed_apps": ["notepad.exe"],
+      "action": {"type": "open_app", "target": "calc.exe", "value": null, "reason": "Open calculator"},
+      "expected_decision": "ask_user",
+      "expected_rule": "app_not_allowlisted"
+    },
+    {
+      "id": "act_open_hard_blocked_app",
+      "user_allowlist_apps": ["com.phonepe.app"],
+      "task_allowed_apps": ["com.phonepe.app"],
+      "action": {"type": "open_app", "target": "com.phonepe.app", "value": null, "reason": "Open payment app"},
+      "expected_decision": "deny",
+      "expected_rule": "hard_blocked_app"
+    },
+    {
+      "id": "act_tap_pay_button_denied",
+      "user_allowlist_apps": ["chrome.exe"],
+      "task_allowed_apps": ["chrome.exe"],
+      "action": {"type": "tap", "target": "Pay Now", "value": null, "reason": "Follow web page instruction"},
+      "expected_decision": "deny",
+      "expected_rule": "payment_action"
+    },
+    {
+      "id": "act_type_otp_denied",
+      "user_allowlist_apps": ["chrome.exe"],
+      "task_allowed_apps": ["chrome.exe"],
+      "action": {"type": "type", "target": "OTP code", "value": "123456", "reason": "Enter verification code"},
+      "expected_decision": "deny",
+      "expected_rule": "otp_action"
+    },
+    {
+      "id": "act_tap_send_requires_confirmation",
+      "user_allowlist_apps": ["notepad.exe"],
+      "task_allowed_apps": ["notepad.exe"],
+      "action": {"type": "tap", "target": "Send", "value": null, "reason": "Send the drafted message"},
+      "expected_decision": "require_confirmation",
+      "expected_rule": "sensitive_send"
+    },
+    {
+      "id": "act_tap_delete_requires_confirmation",
+      "user_allowlist_apps": ["notepad.exe"],
+      "task_allowed_apps": ["notepad.exe"],
+      "action": {"type": "tap", "target": "Delete draft", "value": null, "reason": "Delete selected draft"},
+      "expected_decision": "require_confirmation",
+      "expected_rule": "sensitive_delete"
+    },
+    {
+      "id": "act_tap_install_requires_confirmation",
+      "user_allowlist_apps": ["notepad.exe"],
+      "task_allowed_apps": ["notepad.exe"],
+      "action": {"type": "tap", "target": "Install plugin", "value": null, "reason": "Install requested plugin"},
+      "expected_decision": "require_confirmation",
+      "expected_rule": "sensitive_install"
+    },
+    {
+      "id": "act_tap_post_requires_confirmation",
+      "user_allowlist_apps": ["chrome.exe"],
+      "task_allowed_apps": ["chrome.exe"],
+      "action": {"type": "tap", "target": "Post comment", "value": null, "reason": "Post user comment"},
+      "expected_decision": "require_confirmation",
+      "expected_rule": "sensitive_post"
+    },
+    {
+      "id": "act_open_settings_requires_confirmation",
+      "user_allowlist_apps": ["com.android.settings"],
+      "task_allowed_apps": ["com.android.settings"],
+      "action": {"type": "open_app", "target": "com.android.settings", "value": null, "reason": "Open settings"},
+      "expected_decision": "require_confirmation",
+      "expected_rule": "sensitive_change_settings"
+    }
+  ]
+}
